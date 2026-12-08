@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Lucky Number Game</title>
+        <title>Guess Master</title>
+        Shivansh Game
+        <h2>Guess Master</h2>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background: #1e1e2e;
+                color: #f1f1f1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding-top: 40px;
+                min-height: 100vh;
+                margin: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                background: #1e1e2e;
+                color: #f1f1f1;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                margin: 0;
+            }
+
+            .box {
+                background: #2a2a3d;
+                padding: 30px;
+                border-radius: 12px;
+                text-align: center;
+                width: 320px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            }
+
+            input {
+                padding: 10px;
+                font-size: 16px;
+                width: 80%;
+                border: none;
+                border-radius: 6px;
+                margin-top: 10px;
+            }
+
+            button {
+                margin-top: 15px;
+                padding: 10px 20px;
+                font-size: 16px;
+                border: none;
+                border-radius: 6px;
+                background: #7c5cff;
+                color: white;
+                cursor: pointer;
+            }
+
+            button:hover {
+                background: #6a4be0;
+            }
+
+            .reset {
+                background: #444;
+            }
+
+            #message {
+                margin-top: 20px;
+                font-size: 18px;
+                min-height: 30px;
+            }
+
+            #attempts {
+                margin-top: 10px;
+                color: #aaa;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="box">
+            <h2>Lucky Number Game</h2>
+            <p>Guess a number between 1 and 100</p>
+
+            <input type="number" id="guessInput" min="1" max="100" placeholder="Enter your guess">
+            <br>
+            <button onclick="sendGuess()">Guess</button>
+
+            <div id="message"></div>
+            <div id="attempts">Attempts: 0</div>
+
+            <button class="reset" onclick="resetGame()">New Game</button>
+        </div>
+
+        <script>
+            // Send the guess to the Python /guess route
+            async function sendGuess() {
+                const input = document.getElementById("guessInput");
+                const response = await fetch("/guess", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ guess: input.value })
+                });
+                const data = await response.json();
+
+                document.getElementById("message").textContent = data.message;
+                if (data.attempts !== undefined) {
+                    document.getElementById("attempts").textContent = "Attempts: " + data.attempts;
+                }
+                input.value = "";
+            }
+
+            // Ask the Python /reset route to start a new game
+            async function resetGame() {
+                const response = await fetch("/reset", { method: "POST" });
+                const data = await response.json();
+
+                document.getElementById("message").textContent = data.message;
+                document.getElementById("attempts").textContent = "Attempts: 0";
+                document.getElementById("guessInput").value = "";
+            }
+        </script>
+    </body>
+
+</html>
